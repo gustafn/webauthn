@@ -31,5 +31,8 @@ if {[info commands ::ns_json] eq ""} {
 
     ::webauthn::WebAuthn create webauthn::passkey \
         -rp_id $rpid \
-        -debug
+        -debug {
+            # Provide the site's WebAuthn passkey registration and
+            # authentication for the configured relying party ID.
+        }
 }

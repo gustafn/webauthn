@@ -1,10 +1,25 @@
 # SPDX-License-Identifier: MPL-2.0
 
+namespace eval webauthn {
+    ad_proc -private register_endpoint {method path body} {
+        Register a direct request handler that consumes intentional OpenACS
+        script aborts after a response. All other exceptions propagate to
+        NaviServer with their original error information.
+
+        @param method HTTP method
+        @param path Endpoint URL
+        @param body Request handler script
+    } {
+        ns_register_proc $method $path \
+            [list try $body trap {AD EXCEPTION ad_script_abort} {} {}]
+    }
+}
+
 #----------------------------------------------------------------------
 # GET /webauthn/reg/options
 #----------------------------------------------------------------------
 
-ns_register_proc GET /webauthn/reg/options {
+webauthn::register_endpoint GET /webauthn/reg/options {
 
     set auth_obj [webauthn::json_contract {
         Provide WebAuthn registration options for adding a new passkey.
@@ -123,7 +138,7 @@ ns_register_proc GET /webauthn/reg/options {
 # GET /webauthn/reg/verify
 #----------------------------------------------------------------------
 
-ns_register_proc POST /webauthn/reg/verify {
+webauthn::register_endpoint POST /webauthn/reg/verify {
     set auth_obj [webauthn::json_contract {
         Verify a WebAuthn registration response and persist the new credential.
 
@@ -226,7 +241,7 @@ ns_register_proc POST /webauthn/reg/verify {
 # GET /webauthn/reg/delete
 #----------------------------------------------------------------------
 
-ns_register_proc POST /webauthn/reg/delete {
+webauthn::register_endpoint POST /webauthn/reg/delete {
 
     webauthn::json_contract {
         Delete a registered WebAuthn credential (passkey) of the
@@ -279,7 +294,7 @@ ns_register_proc POST /webauthn/reg/delete {
 # GET /webauthn/auth/options
 #----------------------------------------------------------------------
 
-ns_register_proc GET /webauthn/auth/options {
+webauthn::register_endpoint GET /webauthn/auth/options {
 
     set auth_obj [webauthn::json_contract {
         Provide WebAuthn assertion options for passkey sign-in.
@@ -388,7 +403,7 @@ ns_register_proc GET /webauthn/auth/options {
 # GET /webauthn/auth/verify
 #----------------------------------------------------------------------
 
-ns_register_proc POST /webauthn/auth/verify {
+webauthn::register_endpoint POST /webauthn/auth/verify {
 
     set auth_obj [webauthn::json_contract {
         Verify a WebAuthn assertion response and complete passkey login.
@@ -474,7 +489,7 @@ ns_register_proc POST /webauthn/auth/verify {
 #----------------------------------------------------------------------
 # GET /webauthn/diagnostics
 #----------------------------------------------------------------------
-ns_register_proc GET /webauthn/diagnostics {
+webauthn::register_endpoint GET /webauthn/diagnostics {
     set html [ad_parse_template \
                   [template::themed_template "/packages/webauthn/lib/diagnostics"]]
     ns_return 200 text/html [ns_adp_parse $html]
@@ -484,7 +499,7 @@ ns_register_proc GET /webauthn/diagnostics {
 #----------------------------------------------------------------------
 # POST /webauthn/diagnostics
 #----------------------------------------------------------------------
-ns_register_proc POST /webauthn/diagnostics {
+webauthn::register_endpoint POST /webauthn/diagnostics {
 
     set auth_obj [webauthn::json_contract {
         Receive a client-side diagnostics payload for troubleshooting WebAuthn.
