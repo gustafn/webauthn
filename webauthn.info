@@ -9,9 +9,9 @@
     <implements-subsite-p>f</implements-subsite-p>
     <inherit-templates-p>f</inherit-templates-p>
 
-    <version name="0.2d2" url="http://openacs.org/repository/download/apm/webauthn-0.2d2.apm">
+    <version name="0.2d3" url="http://openacs.org/repository/download/apm/webauthn-0.2d3.apm">
       <owner url="mailto:neumann@wu-wien,ac,at">Gustaf Neumann</owner>
-      <release-date>2026-01-08</release-date>
+      <release-date>2026-12-20</release-date>
         <summary>NFS based WebAuthn implementation for OpenACS</summary>
         <vendor url="https://github.com/gustafn">Gustaf Neumann</vendor>
         <license>MPL-2.0</license>
@@ -22,7 +22,7 @@
         </description>
         <maturity>1</maturity>
 
-        <provides url="webauthn" version="0.2d2"/>
+        <provides url="webauthn" version="0.2d3"/>
         <requires url="acs-tcl" version="5.10.1"/>
         <requires url="acs-templating" version="6.0.0d4"/>
         <requires url="xooauth" version="0.5"/>
