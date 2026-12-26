@@ -72,6 +72,15 @@
             out.style.display = "";
         }
 
+        function appendRememberChoice(url) {
+            const checkbox = box.closest('#register-login')?.querySelector('input[name="persistent_p"]');
+            if (checkbox?.checked && box.dataset.rememberScope) {
+                url += "&remember_scope=" + encodeURIComponent(box.dataset.rememberScope)
+                    + "&session_subsite_id=" + encodeURIComponent(box.dataset.subsiteId);
+            }
+            return url;
+        }
+
         async function fetchOptions(returnUrl) {
             const authMode = effectiveAuthMode(box);
             console.log("fetchOptions effective auth_mode", authMode);
@@ -84,7 +93,7 @@
                 if (ident) url += "&identifier=" + encodeURIComponent(ident);
             }
 
-            const res = await fetch(url, { headers: { "Accept": "application/json" } });
+            const res = await fetch(appendRememberChoice(url), { headers: { "Accept": "application/json" } });
 
             // Read JSON regardless of status; endpoint returns JSON errors.
             let data;
@@ -110,7 +119,7 @@
                 url += "&identifier=" + encodeURIComponent(ident || "");
             }
 
-            const res = await fetch(url, { headers: { "Accept": "application/json" } });
+            const res = await fetch(appendRememberChoice(url), { headers: { "Accept": "application/json" } });
             const data = await res.json();
             data._http_status = res.status;
             return data;

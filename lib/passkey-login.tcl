@@ -29,6 +29,12 @@ if {$untrusted_user_id != 0} {
     }
     set passkey(mode) "hinted"
 }
+set subsite_id [dict get [security::get_register_subsite] subsite_id]
+set remember_scope ""
+if {[security::session_policy::remember_allowed_p $subsite_id]} {
+    set remember_scope [ad_sign -max_age 1800 [list webauthn-remember $subsite_id [ad_conn session_id]]]
+}
+
 # use mtime as version id
 set js_v [file mtime $::acs::rootdir/packages/webauthn/www/resources/passkey-login.js]
 

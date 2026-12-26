@@ -10,6 +10,8 @@
      data-label="@passkey.label@"
      data-identifier="@passkey.hint_ident@"
      data-dev-force-passkey-fail="@passkey.devForcePasskeyFail@"
+     data-remember-scope="@remember_scope@"
+     data-subsite-id="@subsite_id@"
      data-return-url="@return_url;noquote@">
 
   <adp:button class="btn btn-default webauthn-login-btn"

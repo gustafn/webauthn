@@ -314,6 +314,8 @@ webauthn::register_endpoint GET /webauthn/auth/options {
         {return_url:localurl "/"}
         {identifier:trim ""}
         {auth_mode:oneof(auto|passkey|identifier) "auto"}
+        {session_subsite_id:naturalnum ""}
+        {remember_scope:trim ""}
     }]
 
     ns_log notice "DEBUG /webauthn/auth/options" return_url $return_url identifier $identifier auth_mode $auth_mode
@@ -332,7 +334,12 @@ webauthn::register_endpoint GET /webauthn/auth/options {
 
     # Store ceremony state (will include intended identity if known)
     set key "webauthn:auth:$state"
-    set st [dict create \
+    set browser_session [ad_conn session_id]
+    set remember_p [expr {$browser_session ne "" && $session_subsite_id ne "" && $remember_scope ne ""
+                          && [security::session_policy::remember_allowed_p $session_subsite_id]
+                          && [ad_verify_signature [list webauthn-remember $session_subsite_id $browser_session] $remember_scope]}]
+    set st [dict create browser_session $browser_session remember_p $remember_p \
+                session_subsite_id $session_subsite_id \
                 challenge   $challenge \
                 rpId        $rpId \
                 origin      $origin \
@@ -455,7 +462,11 @@ webauthn::register_endpoint POST /webauthn/auth/verify {
     }
 
     ns_log notice "webauthn: can login with user_id $user_id"
-    ad_user_login -external_registry $auth_obj $user_id
+    set remember_p [expr {[dict exists $st remember_p] && [dict get $st remember_p]
+                          && [dict get $st browser_session] eq [ad_conn session_id]}]
+    set subsite_id [expr {$remember_p ? [dict get $st session_subsite_id] : ""}]
+    ad_user_login -external_registry $auth_obj -session_subsite_id $subsite_id \
+        -forever=$remember_p $user_id
 
     set return_url [dict get $st return_url]
 
